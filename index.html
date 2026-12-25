@@ -1,0 +1,12 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=robots content="noindex,nofollow"><title>Velqora Release</title>
+<style>body{font:16px/1.6 system-ui;max-width:420px;margin:auto;padding:20px;background:#0c1f2a;color:#fff8e6}input,button{width:100%;box-sizing:border-box;padding:14px;margin:6px 0;border-radius:10px;border:2px solid #d9b45c;font-size:16px}button{background:#1f6a78;color:#fff;font-weight:700}pre{white-space:pre-wrap;word-break:break-all;background:#12303d;padding:10px;border-radius:8px}</style>
+<h2>Velqora: private update control</h2>
+<div id=login><input id=e type=email placeholder="Email (game account)"><input id=p type=password placeholder="Password"><button id=in>Sign in</button></div>
+<div id=panel hidden><button id=go style="font-size:24px">UPDATE</button><button id=undo>Undo (let old versions play again)</button></div><pre id=info>Private page. Sign in to continue.</pre>
+<script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-app-compat.js"></script><script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-auth-compat.js"></script><script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-database-compat.js"></script>
+<script>firebase.initializeApp({apiKey:"AIzaSyB8cvxpZq9FCj-ZdgFy6w1b_UM0Vs2dMTg",authDomain:"velqora-5378c.firebaseapp.com",projectId:"velqora-5378c",appId:"1:359666064131:web:27b02ffea48893af12a736",databaseURL:"https://velqora-5378c-default-rtdb.asia-southeast1.firebasedatabase.app"});const $=i=>document.getElementById(i),db=firebase.database(),say=t=>$('info').textContent=t;
+const LATEST=24,DISCORD='https://discord.gg/qRfesKsYs9';let uid;
+$('in').onclick=()=>firebase.auth().signInWithEmailAndPassword($('e').value,$('p').value).catch(e=>say(e.message));
+firebase.auth().onAuthStateChanged(u=>{uid=u&&u.uid;$('login').hidden=!!u;$('panel').hidden=!u;if(u)db.ref('config').on('value',s=>{const v=(s.val()||{}).version||0;say(v>=LATEST?'ON: old versions must update.':'OFF: all versions can play.')})});
+const set=(version,ask)=>{if(!confirm(ask))return;db.ref('config').set({version,url:DISCORD}).catch(e=>say('No permission yet. In Firebase Rules set:\n\n"config": {".read": true, ".write": "auth != null && auth.uid === \''+uid+'\'"}'))};
+$('go').onclick=()=>set(LATEST,'Old versions will have to update. Is 6.16.0 already on itch.io?');$('undo').onclick=()=>set(0,'Let old versions play again?');</script>
